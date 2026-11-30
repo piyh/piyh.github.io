@@ -1086,6 +1086,10 @@
 
       function makePc(o) {
         const dramT = (o.ramGB || 0) * GB * 8 * 1.05;
+        const nandT = o.storageGB ? o.storageGB * GB * (8 / (o.nandBpc || 3)) : 0;
+        const overheadT = (o.t + dramT + nandT) * 0.04;
+        const ramStr = o.ramGB ? `${o.ramGB < 1 ? Math.round(o.ramGB * 1024) + 'MB' : o.ramGB + 'GB'}` : '';
+        const nandStr = o.storageGB ? `${o.storageGB >= 1000 ? (o.storageGB / 1000) + 'TB' : o.storageGB + 'GB'} NAND` : '';
         return {
           id: o.id,
           category: 'pc',
@@ -1095,9 +1099,9 @@
           silicon: o.silicon,
           logicTransistors: o.t,
           dramTransistors: dramT,
-          nandTransistors: 0,
-          fullTransistors: o.t + dramT,
-          memSpec: o.ramGB ? `${o.ramGB < 1 ? Math.round(o.ramGB * 1024) + 'MB' : o.ramGB + 'GB'} RAM/VRAM` : 'Logic die'
+          nandTransistors: nandT,
+          fullTransistors: o.t + dramT + nandT + overheadT,
+          memSpec: nandStr ? `${ramStr} RAM · ${nandStr}` : (ramStr ? `${ramStr} RAM/VRAM` : 'Logic die')
         };
       }
 
@@ -1117,14 +1121,14 @@
         makePc({ id: 'pc-2012', year: 2012, name: 'NVIDIA GeForce GTX 680',  model: 'GK104',  silicon: 'GK104',           t: 3.54e9,  ramGB: 2 }),
         makePc({ id: 'pc-2017', year: 2017, name: 'NVIDIA GeForce GTX 1080 Ti', model: 'GP102', silicon: 'GP102',         t: 12.0e9,  ramGB: 11 }),
         makePc({ id: 'pc-2018', year: 2018, name: 'NVIDIA GeForce RTX 2080 Ti', model: 'TU102', silicon: 'TU102',         t: 18.6e9,  ramGB: 11 }),
-        makePc({ id: 'pc-2020-m1', year: 2020, name: 'MacBook Pro 13" M1',   model: 'A2338',  silicon: 'Apple M1',        t: 16.0e9,  ramGB: 16 }),
+        makePc({ id: 'pc-2020-m1', year: 2020, name: 'MacBook Pro 13" M1',   model: 'A2338',  silicon: 'Apple M1',        t: 16.0e9,  ramGB: 16,  storageGB: 2000,  nandBpc: 3 }),
         makePc({ id: 'pc-2020-rtx', year: 2020, name: 'NVIDIA GeForce RTX 3090', model: 'GA102', silicon: 'GA102',        t: 28.3e9,  ramGB: 24 }),
-        makePc({ id: 'pc-2022-m1u', year: 2022, name: 'Mac Studio M1 Ultra', model: 'A2615',  silicon: 'Apple M1 Ultra',  t: 114e9,   ramGB: 128 }),
+        makePc({ id: 'pc-2022-m1u', year: 2022, name: 'Mac Studio M1 Ultra', model: 'A2615',  silicon: 'Apple M1 Ultra',  t: 114e9,   ramGB: 128, storageGB: 8000,  nandBpc: 3 }),
         makePc({ id: 'pc-2022-rtx', year: 2022, name: 'NVIDIA GeForce RTX 4090', model: 'AD102', silicon: 'AD102',        t: 76.3e9,  ramGB: 24 }),
-        makePc({ id: 'pc-2023-m3m', year: 2023, name: 'MacBook Pro 16" M3 Max', model: 'A2991', silicon: 'Apple M3 Max',  t: 92.0e9,  ramGB: 128 }),
-        makePc({ id: 'pc-2024-m4m', year: 2024, name: 'MacBook Pro 16" M4 Max', model: 'A3186', silicon: 'Apple M4 Max',  t: 100e9,   ramGB: 128 }),
+        makePc({ id: 'pc-2023-m3m', year: 2023, name: 'MacBook Pro 16" M3 Max', model: 'A2991', silicon: 'Apple M3 Max',  t: 92.0e9,  ramGB: 128, storageGB: 8000,  nandBpc: 3 }),
+        makePc({ id: 'pc-2024-m4m', year: 2024, name: 'MacBook Pro 16" M4 Max', model: 'A3186', silicon: 'Apple M4 Max',  t: 100e9,   ramGB: 128, storageGB: 8000,  nandBpc: 3 }),
         makePc({ id: 'pc-2025-rtx', year: 2025, name: 'NVIDIA GeForce RTX 5090', model: 'GB202', silicon: 'GB202',        t: 92.2e9,  ramGB: 32 }),
-        makePc({ id: 'pc-2025-m3u', year: 2025, name: 'Mac Studio M3 Ultra', model: 'A3389',  silicon: 'Apple M3 Ultra',  t: 184e9,   ramGB: 256 })
+        makePc({ id: 'pc-2025-m3u', year: 2025, name: 'Mac Studio M3 Ultra', model: 'A3389',  silicon: 'Apple M3 Ultra',  t: 184e9,   ramGB: 256, storageGB: 16000, nandBpc: 3 })
       ];
 
       const ALL_DEVICES = [...IPHONES, ...PCS_GPUS];
