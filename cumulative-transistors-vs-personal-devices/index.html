@@ -21,6 +21,8 @@
       --col-iphone-soft: #eff6ff;
       --col-pc: #dc2626;
       --col-pc-soft: #fef2f2;
+      --col-gpu: #d97706;
+      --col-gpu-soft: #fffbeb;
 
       --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -310,6 +312,15 @@
       display: inline-block;
     }
 
+    .swatch-gpu {
+      width: 0;
+      height: 0;
+      border-left: 4.5px solid transparent;
+      border-right: 4.5px solid transparent;
+      border-bottom: 8px solid var(--col-gpu);
+      display: inline-block;
+    }
+
     /* Responsive SVG Chart */
     .svg-container {
       width: 100%;
@@ -368,6 +379,11 @@
       border-color: #fecaca;
     }
 
+    .inspector-bar.gpu-active {
+      background: var(--col-gpu-soft);
+      border-color: #fde68a;
+    }
+
     .stat-strip {
       display: flex;
       flex-wrap: wrap;
@@ -421,6 +437,10 @@
 
     .tooltip.pc-tooltip {
       border-top-color: var(--col-pc);
+    }
+
+    .tooltip.gpu-tooltip {
+      border-top-color: var(--col-gpu);
     }
 
     .tt-head {
@@ -600,6 +620,14 @@
       box-shadow: inset 3px 0 0 var(--col-pc);
     }
 
+    table.data-table tbody tr.row-selected-gpu {
+      background: var(--col-gpu-soft);
+    }
+
+    table.data-table tbody tr.row-selected-gpu td:first-child {
+      box-shadow: inset 3px 0 0 var(--col-gpu);
+    }
+
     table.data-table tbody tr.row-future {
       opacity: 0.38;
     }
@@ -626,6 +654,15 @@
     .dot-inline.pc {
       background: var(--col-pc);
       transform: rotate(45deg);
+    }
+
+    .dot-inline.gpu {
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-bottom: 7px solid var(--col-gpu);
+      vertical-align: 0;
     }
 
     .model-code {
@@ -861,7 +898,10 @@
           <span class="swatch-iphone"></span>iPhones (20)
         </button>
         <button type="button" class="series-pill" data-series="pc" aria-pressed="true">
-          <span class="swatch-pc"></span>PCs &amp; GPUs (23)
+          <span class="swatch-pc"></span>PCs &amp; Macs (14)
+        </button>
+        <button type="button" class="series-pill" data-series="gpu" aria-pressed="true">
+          <span class="swatch-gpu"></span>GPUs (9)
         </button>
       </div>
 
@@ -882,7 +922,8 @@
         <div class="filter-pills" role="tablist" aria-label="Category filter">
           <button type="button" class="filter-pill active" data-filter="all">All (43)</button>
           <button type="button" class="filter-pill" data-filter="iphone">iPhones (20)</button>
-          <button type="button" class="filter-pill" data-filter="pc">PCs &amp; GPUs (23)</button>
+          <button type="button" class="filter-pill" data-filter="pc">PCs &amp; Macs (14)</button>
+          <button type="button" class="filter-pill" data-filter="gpu">GPUs (9)</button>
         </div>
         <input type="search" id="searchInput" class="search-input" placeholder="Search model, silicon, year..." aria-label="Search devices">
       </div>
@@ -1092,7 +1133,7 @@
         const nandStr = o.storageGB ? `${o.storageGB >= 1000 ? (o.storageGB / 1000) + 'TB' : o.storageGB + 'GB'} NAND` : '';
         return {
           id: o.id,
-          category: 'pc',
+          category: o.category || 'pc',
           year: o.year,
           name: o.name,
           model: o.model,
@@ -1113,21 +1154,21 @@
         makePc({ id: 'pc-1989', year: 1989, name: 'IBM PS/2 Model 70',       model: '8570',   silicon: 'Intel 80486DX',   t: 1.18e6,  ramGB: 0.004 }),
         makePc({ id: 'pc-1993', year: 1993, name: 'Dell Dimension XPS P60',  model: 'P60',    silicon: 'Intel Pentium P5',t: 3.10e6,  ramGB: 0.008 }),
         makePc({ id: 'pc-1997', year: 1997, name: 'Power Mac G3',            model: 'M6141',  silicon: 'PowerPC 750',     t: 6.35e6,  ramGB: 0.032 }),
-        makePc({ id: 'pc-1999', year: 1999, name: 'NVIDIA GeForce 256',      model: 'NV10',   silicon: 'NV10',            t: 23.0e6,  ramGB: 0.032 }),
-        makePc({ id: 'pc-2002', year: 2002, name: 'ATI Radeon 9700 Pro',     model: 'R300',   silicon: 'R300',            t: 107e6,   ramGB: 0.128 }),
+        makePc({ id: 'pc-1999', year: 1999, category: 'gpu', name: 'NVIDIA GeForce 256',      model: 'NV10',   silicon: 'NV10',            t: 23.0e6,  ramGB: 0.032 }),
+        makePc({ id: 'pc-2002', year: 2002, category: 'gpu', name: 'ATI Radeon 9700 Pro',     model: 'R300',   silicon: 'R300',            t: 107e6,   ramGB: 0.128 }),
         makePc({ id: 'pc-2003', year: 2003, name: 'Power Mac G5',            model: 'M9020',  silicon: 'PowerPC 970',     t: 58.0e6,  ramGB: 0.512 }),
-        makePc({ id: 'pc-2006', year: 2006, name: 'NVIDIA GeForce 8800 GTX', model: 'G80',    silicon: 'G80',             t: 681e6,   ramGB: 0.768 }),
+        makePc({ id: 'pc-2006', year: 2006, category: 'gpu', name: 'NVIDIA GeForce 8800 GTX', model: 'G80',    silicon: 'G80',             t: 681e6,   ramGB: 0.768 }),
         makePc({ id: 'pc-2007', year: 2007, name: 'Intel Core 2 Quad Q6600 PC', model: 'Q6600', silicon: 'Kentsfield',    t: 582e6,   ramGB: 2 }),
-        makePc({ id: 'pc-2012', year: 2012, name: 'NVIDIA GeForce GTX 680',  model: 'GK104',  silicon: 'GK104',           t: 3.54e9,  ramGB: 2 }),
-        makePc({ id: 'pc-2017', year: 2017, name: 'NVIDIA GeForce GTX 1080 Ti', model: 'GP102', silicon: 'GP102',         t: 12.0e9,  ramGB: 11 }),
-        makePc({ id: 'pc-2018', year: 2018, name: 'NVIDIA GeForce RTX 2080 Ti', model: 'TU102', silicon: 'TU102',         t: 18.6e9,  ramGB: 11 }),
+        makePc({ id: 'pc-2012', year: 2012, category: 'gpu', name: 'NVIDIA GeForce GTX 680',  model: 'GK104',  silicon: 'GK104',           t: 3.54e9,  ramGB: 2 }),
+        makePc({ id: 'pc-2017', year: 2017, category: 'gpu', name: 'NVIDIA GeForce GTX 1080 Ti', model: 'GP102', silicon: 'GP102',         t: 12.0e9,  ramGB: 11 }),
+        makePc({ id: 'pc-2018', year: 2018, category: 'gpu', name: 'NVIDIA GeForce RTX 2080 Ti', model: 'TU102', silicon: 'TU102',         t: 18.6e9,  ramGB: 11 }),
         makePc({ id: 'pc-2020-m1', year: 2020, name: 'MacBook Pro 13" M1',   model: 'A2338',  silicon: 'Apple M1',        t: 16.0e9,  ramGB: 16,  storageGB: 512,   nandBpc: 3 }),
-        makePc({ id: 'pc-2020-rtx', year: 2020, name: 'NVIDIA GeForce RTX 3090', model: 'GA102', silicon: 'GA102',        t: 28.3e9,  ramGB: 24 }),
+        makePc({ id: 'pc-2020-rtx', year: 2020, category: 'gpu', name: 'NVIDIA GeForce RTX 3090', model: 'GA102', silicon: 'GA102',        t: 28.3e9,  ramGB: 24 }),
         makePc({ id: 'pc-2022-m1u', year: 2022, name: 'Mac Studio M1 Ultra', model: 'A2615',  silicon: 'Apple M1 Ultra',  t: 114e9,   ramGB: 128, storageGB: 2000,  nandBpc: 3 }),
-        makePc({ id: 'pc-2022-rtx', year: 2022, name: 'NVIDIA GeForce RTX 4090', model: 'AD102', silicon: 'AD102',        t: 76.3e9,  ramGB: 24 }),
+        makePc({ id: 'pc-2022-rtx', year: 2022, category: 'gpu', name: 'NVIDIA GeForce RTX 4090', model: 'AD102', silicon: 'AD102',        t: 76.3e9,  ramGB: 24 }),
         makePc({ id: 'pc-2023-m3m', year: 2023, name: 'MacBook Pro 16" M3 Max', model: 'A2991', silicon: 'Apple M3 Max',  t: 92.0e9,  ramGB: 128, storageGB: 2000,  nandBpc: 3 }),
         makePc({ id: 'pc-2024-m4m', year: 2024, name: 'MacBook Pro 16" M4 Max', model: 'A3186', silicon: 'Apple M4 Max',  t: 100e9,   ramGB: 128, storageGB: 2000,  nandBpc: 3 }),
-        makePc({ id: 'pc-2025-rtx', year: 2025, name: 'NVIDIA GeForce RTX 5090', model: 'GB202', silicon: 'GB202',        t: 92.2e9,  ramGB: 32 }),
+        makePc({ id: 'pc-2025-rtx', year: 2025, category: 'gpu', name: 'NVIDIA GeForce RTX 5090', model: 'GB202', silicon: 'GB202',        t: 92.2e9,  ramGB: 32 }),
         makePc({ id: 'pc-2025-m3u', year: 2025, name: 'Mac Studio M3 Ultra', model: 'A3389',  silicon: 'Apple M3 Ultra',  t: 184e9,   ramGB: 256, storageGB: 2000,  nandBpc: 3 })
       ];
 
@@ -1146,7 +1187,8 @@
           cumulative: true,
           annual: true,
           iphone: true,
-          pc: true
+          pc: true,
+          gpu: true
         },
         filterCategory: 'all',
         searchQuery: '',
@@ -1363,6 +1405,11 @@
               class: 'marker-glyph', cx: 0, cy: 0, r: 4.5,
               fill: '#2563eb', stroke: '#ffffff', 'stroke-width': 1.4
             }));
+          } else if (d.category === 'gpu') {
+            pos.appendChild(svgEl('polygon', {
+              class: 'marker-glyph', points: '0,-5.2 5.0,4.0 -5.0,4.0',
+              fill: '#d97706', stroke: '#ffffff', 'stroke-width': 1.4
+            }));
           } else {
             pos.appendChild(svgEl('rect', {
               class: 'marker-glyph', x: -4, y: -4, width: 8, height: 8,
@@ -1469,7 +1516,7 @@
             `translate(${xScale(d.year).toFixed(1)}, ${yScale(count).toFixed(1)})`
           );
 
-          const visible = d.category === 'iphone' ? state.visibleSeries.iphone : state.visibleSeries.pc;
+          const visible = Boolean(state.visibleSeries[d.category]);
           const isFuture = d.year > state.selectedYear;
           const isFocused = id === focusId;
 
@@ -1479,16 +1526,16 @@
           const glyph = g.querySelector('.marker-glyph');
           if (d.category === 'iphone') {
             glyph.setAttribute('r', isFocused ? '6.5' : '4.5');
-            glyph.setAttribute('stroke', isFocused ? '#18181b' : '#ffffff');
-            glyph.setAttribute('stroke-width', isFocused ? '2.1' : '1.4');
+          } else if (d.category === 'gpu') {
+            glyph.setAttribute('points', isFocused ? '0,-7.2 6.8,5.6 -6.8,5.6' : '0,-5.2 5.0,4.0 -5.0,4.0');
           } else {
             glyph.setAttribute('x', isFocused ? '-5.4' : '-4');
             glyph.setAttribute('y', isFocused ? '-5.4' : '-4');
             glyph.setAttribute('width', isFocused ? '10.8' : '8');
             glyph.setAttribute('height', isFocused ? '10.8' : '8');
-            glyph.setAttribute('stroke', isFocused ? '#18181b' : '#ffffff');
-            glyph.setAttribute('stroke-width', isFocused ? '2.1' : '1.4');
           }
+          glyph.setAttribute('stroke', isFocused ? '#18181b' : '#ffffff');
+          glyph.setAttribute('stroke-width', isFocused ? '2.1' : '1.4');
         });
       }
 
@@ -1499,7 +1546,7 @@
 
         const d = DEVICE_BY_ID.get(focusId);
         if (!d) return;
-        const visible = d.category === 'iphone' ? state.visibleSeries.iphone : state.visibleSeries.pc;
+        const visible = Boolean(state.visibleSeries[d.category]);
         if (!visible) return;
 
         const count = getActiveTransistors(d);
@@ -1509,7 +1556,7 @@
         const xCross = xScale(yCross);
         const yVal = yScale(count);
         const yBottom = CHART.padT + plotH;
-        const accent = d.category === 'iphone' ? '#2563eb' : '#dc2626';
+        const accent = { iphone: '#2563eb', pc: '#dc2626', gpu: '#d97706' }[d.category] || '#dc2626';
 
         // Horizontal dashed crossover line left to Cumulative curve
         crossoverLayer.appendChild(svgEl('line', {
@@ -1573,7 +1620,7 @@
         const yCross = solveCrossoverYear(activeCount);
 
         let breakdownRow = '';
-        if (d.category === 'iphone') {
+        if (d.nandTransistors > 0) {
           breakdownRow = `
             <span class="tt-k">SoC / DRAM / NAND</span>
             <span class="tt-v">${fmtCompact(d.logicTransistors)} / ${fmtCompact(d.dramTransistors)} / ${fmtCompact(d.nandTransistors)}</span>
@@ -1585,7 +1632,8 @@
           `;
         }
 
-        tooltipEl.className = 'tooltip' + (d.category === 'pc' ? ' pc-tooltip' : '');
+        const ttClass = d.category === 'pc' ? ' pc-tooltip' : (d.category === 'gpu' ? ' gpu-tooltip' : '');
+        tooltipEl.className = 'tooltip' + ttClass;
         tooltipEl.innerHTML = `
           <div class="tt-head">
             <span>${d.name}</span>
@@ -1652,10 +1700,11 @@
 
         const count = getActiveTransistors(activeDevice);
         const yCross = solveCrossoverYear(count);
-        bar.className = 'inspector-bar' + (focusId ? (activeDevice.category === 'iphone' ? ' iphone-active' : ' pc-active') : '');
+        const activeCls = activeDevice.category === 'iphone' ? ' iphone-active' : (activeDevice.category === 'gpu' ? ' gpu-active' : ' pc-active');
+        bar.className = 'inspector-bar' + (focusId ? activeCls : '');
 
         let breakdown = '';
-        if (state.scope === 'full' && activeDevice.category === 'iphone') {
+        if (state.scope === 'full' && activeDevice.nandTransistors > 0) {
           breakdown = `<span class="stat-split">(SoC ${fmtCompact(activeDevice.logicTransistors)} + DRAM ${fmtCompact(activeDevice.dramTransistors)} + NAND ${fmtCompact(activeDevice.nandTransistors)})</span>`;
         } else if (state.scope === 'full' && activeDevice.dramTransistors > 0) {
           breakdown = `<span class="stat-split">(Logic ${fmtCompact(activeDevice.logicTransistors)} + ${activeDevice.memSpec})</span>`;
@@ -1736,7 +1785,7 @@
         tbody.innerHTML = rows.map(d => {
           const cls = [];
           if (state.pinnedId === d.id) {
-            cls.push(d.category === 'iphone' ? 'row-selected-iphone' : 'row-selected-pc');
+            cls.push(`row-selected-${d.category}`);
           }
           if (d.year > state.selectedYear) {
             cls.push('row-future');
