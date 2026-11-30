@@ -1448,18 +1448,6 @@
         yAxisCap.textContent = 'Transistors (log₁₀)';
         gridLayer.appendChild(yAxisCap);
 
-        // Subtle post-2018 extrapolated band (no public post-2018 tally)
-        const x2018 = xScale(2018);
-        const x2026 = xScale(2026);
-        gridLayer.appendChild(svgEl('rect', {
-          x: x2018, y: CHART.padT, width: x2026 - x2018, height: plotH,
-          fill: '#fef3c7', opacity: 0.35, 'pointer-events': 'none'
-        }));
-        gridLayer.appendChild(svgEl('line', {
-          x1: x2018, x2: x2018, y1: CHART.padT, y2: CHART.padT + plotH,
-          stroke: '#d97706', 'stroke-width': 1, 'stroke-dasharray': '3,3', opacity: 0.55
-        }));
-
         // Compact in-chart confidence-interval key (top-left of plot area)
         const basisColors = { Benchmark: '#0f766e', Estimated: '#64748b', Extrapolated: '#d97706' };
         const keyGroup = svgEl('g', { transform: `translate(${CHART.padL + 12}, ${CHART.padT + 14})` });
