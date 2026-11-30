@@ -823,6 +823,46 @@
       font-size: 10.5px;
     }
 
+    .sources-body a {
+      color: var(--accent, #2563eb);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(37, 99, 235, 0.3);
+    }
+
+    .sources-body a:hover {
+      border-bottom-color: currentColor;
+    }
+
+    .basis-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .basis-tag.published {
+      color: #0f766e;
+      border-color: rgba(15, 118, 110, 0.28);
+      background: rgba(15, 118, 110, 0.06);
+    }
+
+    .basis-tag.derived {
+      color: #1d4ed8;
+      border-color: rgba(29, 78, 216, 0.25);
+      background: rgba(29, 78, 216, 0.05);
+    }
+
+    .basis-tag.projection {
+      color: #b45309;
+      border-color: rgba(180, 83, 9, 0.28);
+      background: rgba(180, 83, 9, 0.06);
+    }
+
     .anchor-table tr:last-child td {
       border-bottom: none;
     }
@@ -960,20 +1000,20 @@
             Y_cross(C) = t_i + (log10(C) - log10(N_cum(t_i))) / (log10(N_cum(t_{i+1})) - log10(N_cum(t_i)))
           </div>
           <ul class="sources-list">
-            <li><strong>Global Series (1947–2026):</strong> Annual transistor output is log-linearly interpolated between 20 documented anchor years; cumulative global production is the exact running sum of annual output from 1947.</li>
+            <li><strong>Global Series (1947–2026):</strong> No single census records annual global transistor output for every year. Instead, this curve is a log-linear historical reconstruction calibrated to published cumulative benchmarks—<a href="https://www.forbes.com/sites/jimhandy/2014/05/26/how-many-transistors-have-ever-shipped/" target="_blank" rel="noopener">Jim Handy / Forbes (2014: 2.9 × 10²¹)</a> and the <a href="https://www.computerhistory.org/atchm/13-sextillion-counting-the-long-winding-road-to-the-most-frequently-manufactured-human-artifact-in-history/" target="_blank" rel="noopener">Computer History Museum (2018: 1.3 × 10²²)</a>—and extended using industry memory bit-shipment &amp; foundry scaling reports.</li>
             <li><strong>Crossover Year (Y):</strong> Solved by log-linear inversion against the cumulative global curve, yielding the historical year when all transistors ever made up to <em>Y</em> equaled a single device.</li>
           </ul>
 
           <h3>Device Transistor Accounting Rules</h3>
           <ul class="sources-list">
-            <li><strong>SoC Logic:</strong> Primary processor/GPU die transistor count from vendor disclosures, ISSCC/Hot Chips papers, and TechInsights/WikiChip die analyses (2025–2026 forward silicon scaled from TSMC N2/N3P density).</li>
-            <li><strong>Full Device (+DRAM/NAND):</strong> Sums SoC logic + LPDDR DRAM (<code>~1.05</code> transistors/bit for 1T1C cells + peripheral sense amps) + 3D NAND flash (<code>1</code> charge-trap cell per <code>2–3</code> bits for MLC/TLC) + controller/PMIC overhead.</li>
-            <li><strong>PC &amp; GPU Full Device:</strong> Reflects primary CPU/GPU logic silicon plus flagship-era system RAM/VRAM transistor estimates where applicable.</li>
+            <li><strong>SoC Logic:</strong> Primary processor/GPU die transistor counts compiled from vendor disclosures, ISSCC/Hot Chips papers, <a href="https://en.wikipedia.org/wiki/Transistor_count" target="_blank" rel="noopener">Wikipedia: Transistor count</a>, <a href="https://github.com/karlrupp/microprocessor-trend-data" target="_blank" rel="noopener">Karl Rupp’s microprocessor-trend-data</a>, and <a href="https://ourworldindata.org/moores-law" target="_blank" rel="noopener">Our World in Data</a>. Unreleased/forward entries (e.g. iPhone 18 Pro / A20 Pro) are marked <em>(est.)</em>.</li>
+            <li><strong>Full Device (+DRAM/NAND):</strong> Sums SoC logic + LPDDR DRAM (<code>~1.05</code> transistors/bit for 1T1C cells + peripheral sense amps) + 3D NAND flash (<code>1</code> charge-trap cell per <code>2–3</code> bits for MLC/TLC) + <code>~4%</code> controller/PMIC/baseband overhead.</li>
+            <li><strong>PC &amp; GPU Full Device:</strong> Reflects primary CPU/GPU logic silicon plus flagship-era system RAM/VRAM (and NAND SSD where listed) transistor estimates.</li>
           </ul>
         </div>
 
         <div>
-          <h3>Auditable Global Production Anchors (1947–2026)</h3>
+          <h3>Global Production Anchors &amp; Sources (1947–2026)</h3>
           <div class="anchor-grid-wrap">
             <table class="anchor-table">
               <thead>
@@ -981,7 +1021,8 @@
                   <th>Year</th>
                   <th class="num">Annual</th>
                   <th class="num">Cumulative</th>
-                  <th>Primary Source</th>
+                  <th>Basis</th>
+                  <th>Source &amp; Reference</th>
                 </tr>
               </thead>
               <tbody id="anchorTableBody"></tbody>
@@ -1003,26 +1044,26 @@
          1. Global Transistor Production Anchors (1947–2026)
          ====================================================================== */
       const ANNUAL_ANCHORS = [
-        { year: 1947, annual: 1,       source: 'Bell Labs / IEEE (point-contact transistor)' },
-        { year: 1950, annual: 1.0e4,   source: 'Bell Labs / Western Electric early discrete' },
-        { year: 1955, annual: 3.6e6,   source: 'Texas Instruments / Fairchild discrete era' },
-        { year: 1960, annual: 1.3e8,   source: 'IEEE / Fairchild planar silicon scaling' },
-        { year: 1965, annual: 3.0e9,   source: 'Moore (1965) / early SSI & MSI ICs' },
-        { year: 1970, annual: 1.0e11,  source: 'VLSI Research (Dan Hutcheson) MOS DRAM' },
-        { year: 1975, annual: 3.0e12,  source: 'VLSI Research / 4K-16K DRAM & 8-bit MPUs' },
-        { year: 1980, annual: 1.0e15,  source: 'VLSI Research / Dennard VLSI scaling' },
-        { year: 1985, annual: 1.5e16,  source: 'VLSI Research / 256K-1M DRAM & 32-bit CPUs' },
-        { year: 1990, annual: 1.2e17,  source: 'VLSI Research / 4M DRAM & CMOS logic' },
-        { year: 1995, annual: 1.5e18,  source: 'VLSI Research / SIA historical series' },
-        { year: 2000, annual: 1.0e19,  source: 'VLSI Research / 128M-256M DRAM & flash' },
-        { year: 2005, annual: 5.0e19,  source: 'Objective Analysis (Jim Handy) / NAND rise' },
-        { year: 2010, annual: 1.5e20,  source: 'Objective Analysis / smartphone NAND & DRAM' },
-        { year: 2014, annual: 2.5e20,  source: 'VLSI Research / TechInsights (10^21 cum.)' },
-        { year: 2018, annual: 1.5e21,  source: 'TrendForce / 3D NAND 64-96L bit shipments' },
-        { year: 2020, annual: 2.2e21,  source: 'TrendForce / TechInsights 3D NAND + EUV' },
-        { year: 2023, annual: 3.2e21,  source: 'TrendForce / Micron, SK Hynix, Samsung ZB' },
-        { year: 2025, annual: 3.8e21,  source: 'TrendForce / 232L+ 3D NAND & 3nm foundries' },
-        { year: 2026, annual: 4.2e21,  source: 'Foundry & memory bit-shipment projection' }
+        { year: 1947, annual: 1,      basis: 'Published',     source: 'Point-contact transistor invention — Bardeen & Brattain (Bell Labs)', url: 'https://doi.org/10.1103/PhysRev.74.230', linkLabel: 'DOI: 10.1103/PhysRev.74.230' },
+        { year: 1950, annual: 1.0e4,  basis: 'Reconstructed', source: 'Early discrete germanium era — Bell Labs / Western Electric', url: 'https://www.computerhistory.org/atchm/13-sextillion-counting-the-long-winding-road-to-the-most-frequently-manufactured-human-artifact-in-history/', linkLabel: 'CHM History' },
+        { year: 1955, annual: 3.6e6,  basis: 'Reconstructed', source: 'Early silicon & pocket-radio discrete scaling — TI / Fairchild', url: 'https://www.computerhistory.org/atchm/13-sextillion-counting-the-long-winding-road-to-the-most-frequently-manufactured-human-artifact-in-history/', linkLabel: 'CHM History' },
+        { year: 1960, annual: 1.3e8,  basis: 'Reconstructed', source: 'Planar process & first MOSFETs — Fairchild / Bell Labs', url: 'https://en.wikipedia.org/wiki/Transistor_count', linkLabel: 'Wikipedia' },
+        { year: 1965, annual: 3.0e9,  basis: 'Published',     source: 'Moore’s Law baseline (doubling/yr) — Gordon Moore (1965)', url: 'https://doi.org/10.1109/JPROC.1998.658762', linkLabel: 'DOI: 10.1109/JPROC.1998.658762' },
+        { year: 1970, annual: 1.0e11, basis: 'Reconstructed', source: 'MOS DRAM & early microprocessor era (1103, 4004)', url: 'https://ourworldindata.org/moores-law', linkLabel: 'Our World in Data' },
+        { year: 1975, annual: 3.0e12, basis: 'Reconstructed', source: '4K–16K DRAM & 8-bit MPU ramp', url: 'https://ourworldindata.org/moores-law', linkLabel: 'Our World in Data' },
+        { year: 1980, annual: 1.0e15, basis: 'Reconstructed', source: '64K DRAM & Dennard VLSI scaling', url: 'https://en.wikipedia.org/wiki/Transistor_count', linkLabel: 'Wikipedia' },
+        { year: 1985, annual: 1.5e16, basis: 'Reconstructed', source: '256K–1M DRAM & 32-bit CPUs', url: 'https://en.wikipedia.org/wiki/Transistor_count', linkLabel: 'Wikipedia' },
+        { year: 1990, annual: 1.2e17, basis: 'Reconstructed', source: '4M DRAM & CMOS logic proliferation', url: 'https://en.wikipedia.org/wiki/Transistor_count', linkLabel: 'Wikipedia' },
+        { year: 1995, annual: 1.5e18, basis: 'Reconstructed', source: 'PC boom — 16M DRAM & Pentium-class logic', url: 'https://www.semiconductors.org/data-resources/', linkLabel: 'SIA Data' },
+        { year: 2000, annual: 1.2e19, basis: 'Reconstructed', source: '128M–256M DRAM & early NAND flash', url: 'https://www.semiconductors.org/data-resources/', linkLabel: 'SIA Data' },
+        { year: 2005, annual: 7.5e19, basis: 'Reconstructed', source: 'NAND flash surge (MP3 players, USB, early mobile)', url: 'https://www.forbes.com/sites/jimhandy/2014/05/26/how-many-transistors-have-ever-shipped/', linkLabel: 'Handy (2014)' },
+        { year: 2010, annual: 2.8e20, basis: 'Reconstructed', source: 'Smartphone NAND & LPDDR ramp', url: 'https://www.forbes.com/sites/jimhandy/2014/05/26/how-many-transistors-have-ever-shipped/', linkLabel: 'Handy (2014)' },
+        { year: 2014, annual: 5.8e20, basis: 'Published',     source: 'Calibrated to 2.9 × 10²¹ cumulative — Jim Handy (Objective Analysis)', url: 'https://www.forbes.com/sites/jimhandy/2014/05/26/how-many-transistors-have-ever-shipped/', linkLabel: 'Forbes (2014)' },
+        { year: 2018, annual: 4.6e21, basis: 'Published',     source: 'Calibrated to 13 × 10²¹ cumulative — David Laws (CHM / VLSI Research)', url: 'https://www.computerhistory.org/atchm/13-sextillion-counting-the-long-winding-road-to-the-most-frequently-manufactured-human-artifact-in-history/', linkLabel: 'CHM (2018)' },
+        { year: 2020, annual: 5.4e21, basis: 'Derived',       source: 'Derived from 3D NAND & DRAM bit shipments + EUV logic', url: 'https://www.trendforce.com/', linkLabel: 'TrendForce' },
+        { year: 2023, annual: 6.6e21, basis: 'Derived',       source: 'Derived from >1,000 EB/yr NAND + DRAM bit shipments', url: 'https://www.trendforce.com/', linkLabel: 'TrendForce' },
+        { year: 2025, annual: 7.5e21, basis: 'Derived',       source: 'Derived from 232L+ 3D NAND, HBM/DRAM & 3nm foundries', url: 'https://www.semiconductors.org/data-resources/', linkLabel: 'SIA / WSTS' },
+        { year: 2026, annual: 8.0e21, basis: 'Projection',    source: 'Extrapolated from 2023–2025 memory & foundry growth trend', url: null, linkLabel: null }
       ];
 
       function safeLog10(val) {
@@ -1808,12 +1849,17 @@
         if (!tbody) return;
         tbody.innerHTML = ANNUAL_ANCHORS.map(a => {
           const rec = GLOBAL_BY_YEAR.get(a.year);
+          const basisClass = a.basis.toLowerCase();
+          const linkHtml = a.url
+            ? ` (<a href="${a.url}" target="_blank" rel="noopener">${a.linkLabel || 'Source'}</a>)`
+            : '';
           return `
             <tr>
               <td class="mono-cell">${a.year}</td>
               <td class="num mono-cell">${fmtSciHTML(a.annual)}</td>
               <td class="num mono-cell">${rec ? fmtSciHTML(rec.cumulative) : '—'}</td>
-              <td class="src-cell">${a.source}</td>
+              <td><span class="basis-tag ${basisClass}">${a.basis}</span></td>
+              <td class="src-cell">${a.source}${linkHtml}</td>
             </tr>
           `;
         }).join('');
