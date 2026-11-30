@@ -23,6 +23,8 @@
       --col-pc-soft: #fef2f2;
       --col-gpu: #d97706;
       --col-gpu-soft: #fffbeb;
+      --col-sc: #7c3aed;
+      --col-sc-soft: #f5f3ff;
 
       --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -321,6 +323,14 @@
       display: inline-block;
     }
 
+    .swatch-sc {
+      width: 8px;
+      height: 8px;
+      background: var(--col-sc);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: inline-block;
+    }
+
     /* Responsive SVG Chart */
     .svg-container {
       width: 100%;
@@ -384,6 +394,11 @@
       border-color: #fde68a;
     }
 
+    .inspector-bar.sc-active {
+      background: var(--col-sc-soft);
+      border-color: #ddd6fe;
+    }
+
     .stat-strip {
       display: flex;
       flex-wrap: wrap;
@@ -441,6 +456,10 @@
 
     .tooltip.gpu-tooltip {
       border-top-color: var(--col-gpu);
+    }
+
+    .tooltip.sc-tooltip {
+      border-top-color: var(--col-sc);
     }
 
     .tt-head {
@@ -628,6 +647,14 @@
       box-shadow: inset 3px 0 0 var(--col-gpu);
     }
 
+    table.data-table tbody tr.row-selected-sc {
+      background: var(--col-sc-soft);
+    }
+
+    table.data-table tbody tr.row-selected-sc td:first-child {
+      box-shadow: inset 3px 0 0 var(--col-sc);
+    }
+
     table.data-table tbody tr.row-future {
       opacity: 0.38;
     }
@@ -662,6 +689,14 @@
       border-left: 4px solid transparent;
       border-right: 4px solid transparent;
       border-bottom: 7px solid var(--col-gpu);
+      vertical-align: 0;
+    }
+
+    .dot-inline.supercomputer {
+      width: 8px;
+      height: 8px;
+      background: var(--col-sc);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
       vertical-align: 0;
     }
 
@@ -845,22 +880,38 @@
       white-space: nowrap;
     }
 
-    .basis-tag.published {
+    .basis-tag.benchmark {
       color: #0f766e;
-      border-color: rgba(15, 118, 110, 0.28);
-      background: rgba(15, 118, 110, 0.06);
+      border-color: rgba(15, 118, 110, 0.3);
+      background: rgba(15, 118, 110, 0.08);
     }
 
-    .basis-tag.derived {
-      color: #1d4ed8;
-      border-color: rgba(29, 78, 216, 0.25);
-      background: rgba(29, 78, 216, 0.05);
+    .basis-tag.estimated {
+      color: #475569;
+      border-color: rgba(71, 85, 105, 0.28);
+      background: rgba(71, 85, 105, 0.07);
     }
 
-    .basis-tag.projection {
+    .basis-tag.extrapolated {
       color: #b45309;
-      border-color: rgba(180, 83, 9, 0.28);
-      background: rgba(180, 83, 9, 0.06);
+      border-color: rgba(180, 83, 9, 0.3);
+      background: rgba(180, 83, 9, 0.08);
+    }
+
+    .basis-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin: 0 0 8px 0;
+      font-size: 11px;
+      color: var(--text-secondary);
+      align-items: center;
+    }
+
+    .basis-legend span.leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .anchor-table tr:last-child td {
@@ -902,7 +953,7 @@
         </span>
         <span class="hkpi">
           <span class="hkpi-label">Devices</span>
-          <span class="hkpi-val" id="hdrDevCount">43</span>
+          <span class="hkpi-val" id="hdrDevCount">51</span>
         </span>
         <a href="#sources-details" id="openSourcesLink" class="sources-link">[sources]</a>
       </div>
@@ -943,6 +994,9 @@
         <button type="button" class="series-pill" data-series="gpu" aria-pressed="true">
           <span class="swatch-gpu"></span>GPUs (9)
         </button>
+        <button type="button" class="series-pill" data-series="supercomputer" aria-pressed="true">
+          <span class="swatch-sc"></span>Supercomputers (8)
+        </button>
       </div>
 
       <div class="svg-container">
@@ -960,10 +1014,11 @@
     <section class="table-card" aria-label="Device ledger table">
       <div class="table-toolbar">
         <div class="filter-pills" role="tablist" aria-label="Category filter">
-          <button type="button" class="filter-pill active" data-filter="all">All (43)</button>
+          <button type="button" class="filter-pill active" data-filter="all">All (51)</button>
           <button type="button" class="filter-pill" data-filter="iphone">iPhones (20)</button>
           <button type="button" class="filter-pill" data-filter="pc">PCs &amp; Macs (14)</button>
           <button type="button" class="filter-pill" data-filter="gpu">GPUs (9)</button>
+          <button type="button" class="filter-pill" data-filter="supercomputer">Supercomputers (8)</button>
         </div>
         <input type="search" id="searchInput" class="search-input" placeholder="Search model, silicon, year..." aria-label="Search devices">
       </div>
@@ -1000,8 +1055,9 @@
             Y_cross(C) = t_i + (log10(C) - log10(N_cum(t_i))) / (log10(N_cum(t_{i+1})) - log10(N_cum(t_i)))
           </div>
           <ul class="sources-list">
-            <li><strong>Global Series (1947–2026):</strong> No single census records annual global transistor output for every year. Instead, this curve is a log-linear historical reconstruction calibrated to published cumulative benchmarks—<a href="https://www.forbes.com/sites/jimhandy/2014/05/26/how-many-transistors-have-ever-shipped/" target="_blank" rel="noopener">Jim Handy / Forbes (2014: 2.9 × 10²¹)</a> and the <a href="https://www.computerhistory.org/atchm/13-sextillion-counting-the-long-winding-road-to-the-most-frequently-manufactured-human-artifact-in-history/" target="_blank" rel="noopener">Computer History Museum (2018: 1.3 × 10²²)</a>—and extended using industry memory bit-shipment &amp; foundry scaling reports.</li>
-            <li><strong>Crossover Year (Y):</strong> Solved by log-linear inversion against the cumulative global curve, yielding the historical year when all transistors ever made up to <em>Y</em> equaled a single device.</li>
+            <li><strong>Global Series (1947–2026):</strong> No census tracks annual global transistor output. To avoid false precision, this curve uses <strong>straight log-linear interpolation</strong> between just 5 published milestones (<code>1947</code>, <code>1954</code>, <code>2002</code>, <code>2014</code>, <code>2018</code>) and a straight log-linear extrapolation after <code>2018</code>.</li>
+            <li><strong>Confidence Band:</strong> Even the published 2014 and 2018 analyst estimates carry ~2× (<code>±0.3 OOM</code>) uncertainty; unmeasured multi-decade gaps and post-2018 extrapolations bow out to ~10× (<code>±1.0 OOM</code>). On a 23-order-of-magnitude log axis, a 2–3× band shifts crossover years by ~1–2 years.</li>
+            <li><strong>Crossover Year (Y):</strong> Solved by log-linear inversion against the cumulative global curve, yielding the approximate historical year when all transistors ever made up to <em>Y</em> equaled a single device.</li>
           </ul>
 
           <h3>Device Transistor Accounting Rules</h3>
@@ -1009,11 +1065,17 @@
             <li><strong>SoC Logic:</strong> Primary processor/GPU die transistor counts compiled from vendor disclosures, ISSCC/Hot Chips papers, <a href="https://en.wikipedia.org/wiki/Transistor_count" target="_blank" rel="noopener">Wikipedia: Transistor count</a>, <a href="https://github.com/karlrupp/microprocessor-trend-data" target="_blank" rel="noopener">Karl Rupp’s microprocessor-trend-data</a>, and <a href="https://ourworldindata.org/moores-law" target="_blank" rel="noopener">Our World in Data</a>. Unreleased/forward entries (e.g. iPhone 18 Pro / A20 Pro) are marked <em>(est.)</em>.</li>
             <li><strong>Full Device (+DRAM/NAND):</strong> Sums SoC logic + LPDDR DRAM (<code>~1.05</code> transistors/bit for 1T1C cells + peripheral sense amps) + 3D NAND flash (<code>1</code> charge-trap cell per <code>2–3</code> bits for MLC/TLC) + <code>~4%</code> controller/PMIC/baseband overhead.</li>
             <li><strong>PC &amp; GPU Full Device:</strong> Reflects primary CPU/GPU logic silicon plus flagship-era system RAM/VRAM (and NAND SSD where listed) transistor estimates.</li>
+            <li><strong>Supercomputers (1964–2024):</strong> Landmark #1 systems from <a href="https://en.wikipedia.org/wiki/CDC_6600#:~:text=contained%20approximately%20400%2C000%20transistors" target="_blank" rel="noopener">CDC 6600</a> &amp; <a href="https://en.wikipedia.org/wiki/Cray-1" target="_blank" rel="noopener">Cray-1</a> through TOP500 #1 systems (ASCI Red, Roadrunner, Titan, Summit, <a href="https://en.wikipedia.org/wiki/Frontier_(supercomputer)#:~:text=37%2C888%20Instinct%20MI250X%20GPUs" target="_blank" rel="noopener">Frontier</a>, and <a href="https://hpc.llnl.gov/hardware/compute-platforms/el-capitan#:~:text=4%20AMD%20MI300A%20gpus%2Fnode%2C%20and%20512%20GB%20memory%2Fnode" target="_blank" rel="noopener">El Capitan</a> / <a href="https://www.top500.org/system/180307/" target="_blank" rel="noopener">TOP500 #180307</a>). Logic totals sum published CPU + GPU/APU die transistor counts across all compute nodes; Full Device adds system DRAM/HBM.</li>
           </ul>
         </div>
 
         <div>
           <h3>Global Production Anchors &amp; Sources (1947–2026)</h3>
+          <div class="basis-legend">
+            <span class="leg-item"><span class="basis-tag benchmark">±0.3 OOM (~2×)</span> Published benchmark</span>
+            <span class="leg-item"><span class="basis-tag estimated">±0.5–1.0 OOM (3–10×)</span> Log-linear interpolation</span>
+            <span class="leg-item"><span class="basis-tag extrapolated">±1.0 OOM (~10×)</span> Post-2018 extrapolation</span>
+          </div>
           <div class="anchor-grid-wrap">
             <table class="anchor-table">
               <thead>
@@ -1021,7 +1083,8 @@
                   <th>Year</th>
                   <th class="num">Annual</th>
                   <th class="num">Cumulative</th>
-                  <th>Basis</th>
+                  <th>Confidence</th>
+                  <th class="num">Interval</th>
                   <th>Source &amp; Reference</th>
                 </tr>
               </thead>
@@ -1044,26 +1107,12 @@
          1. Global Transistor Production Anchors (1947–2026)
          ====================================================================== */
       const ANNUAL_ANCHORS = [
-        { year: 1947, annual: 1,      basis: 'Published',     source: 'Point-contact transistor invention — Bardeen & Brattain (Bell Labs)', url: 'https://doi.org/10.1103/PhysRev.74.230', linkLabel: 'DOI: 10.1103/PhysRev.74.230' },
-        { year: 1950, annual: 1.0e4,  basis: 'Reconstructed', source: 'Early discrete germanium era — Bell Labs / Western Electric', url: 'https://www.computerhistory.org/atchm/13-sextillion-counting-the-long-winding-road-to-the-most-frequently-manufactured-human-artifact-in-history/', linkLabel: 'CHM History' },
-        { year: 1955, annual: 3.6e6,  basis: 'Reconstructed', source: 'Early silicon & pocket-radio discrete scaling — TI / Fairchild', url: 'https://www.computerhistory.org/atchm/13-sextillion-counting-the-long-winding-road-to-the-most-frequently-manufactured-human-artifact-in-history/', linkLabel: 'CHM History' },
-        { year: 1960, annual: 1.3e8,  basis: 'Reconstructed', source: 'Planar process & first MOSFETs — Fairchild / Bell Labs', url: 'https://en.wikipedia.org/wiki/Transistor_count', linkLabel: 'Wikipedia' },
-        { year: 1965, annual: 3.0e9,  basis: 'Published',     source: 'Moore’s Law baseline (doubling/yr) — Gordon Moore (1965)', url: 'https://doi.org/10.1109/JPROC.1998.658762', linkLabel: 'DOI: 10.1109/JPROC.1998.658762' },
-        { year: 1970, annual: 1.0e11, basis: 'Reconstructed', source: 'MOS DRAM & early microprocessor era (1103, 4004)', url: 'https://ourworldindata.org/moores-law', linkLabel: 'Our World in Data' },
-        { year: 1975, annual: 3.0e12, basis: 'Reconstructed', source: '4K–16K DRAM & 8-bit MPU ramp', url: 'https://ourworldindata.org/moores-law', linkLabel: 'Our World in Data' },
-        { year: 1980, annual: 1.0e15, basis: 'Reconstructed', source: '64K DRAM & Dennard VLSI scaling', url: 'https://en.wikipedia.org/wiki/Transistor_count', linkLabel: 'Wikipedia' },
-        { year: 1985, annual: 1.5e16, basis: 'Reconstructed', source: '256K–1M DRAM & 32-bit CPUs', url: 'https://en.wikipedia.org/wiki/Transistor_count', linkLabel: 'Wikipedia' },
-        { year: 1990, annual: 1.2e17, basis: 'Reconstructed', source: '4M DRAM & CMOS logic proliferation', url: 'https://en.wikipedia.org/wiki/Transistor_count', linkLabel: 'Wikipedia' },
-        { year: 1995, annual: 1.5e18, basis: 'Reconstructed', source: 'PC boom — 16M DRAM & Pentium-class logic', url: 'https://www.semiconductors.org/data-resources/', linkLabel: 'SIA Data' },
-        { year: 2000, annual: 1.2e19, basis: 'Reconstructed', source: '128M–256M DRAM & early NAND flash', url: 'https://www.semiconductors.org/data-resources/', linkLabel: 'SIA Data' },
-        { year: 2005, annual: 7.5e19, basis: 'Reconstructed', source: 'NAND flash surge (MP3 players, USB, early mobile)', url: 'https://www.forbes.com/sites/jimhandy/2014/05/26/how-many-transistors-have-ever-shipped/', linkLabel: 'Handy (2014)' },
-        { year: 2010, annual: 2.8e20, basis: 'Reconstructed', source: 'Smartphone NAND & LPDDR ramp', url: 'https://www.forbes.com/sites/jimhandy/2014/05/26/how-many-transistors-have-ever-shipped/', linkLabel: 'Handy (2014)' },
-        { year: 2014, annual: 5.8e20, basis: 'Published',     source: 'Calibrated to 2.9 × 10²¹ cumulative — Jim Handy (Objective Analysis)', url: 'https://www.forbes.com/sites/jimhandy/2014/05/26/how-many-transistors-have-ever-shipped/', linkLabel: 'Forbes (2014)' },
-        { year: 2018, annual: 4.6e21, basis: 'Published',     source: 'Calibrated to 13 × 10²¹ cumulative — David Laws (CHM / VLSI Research)', url: 'https://www.computerhistory.org/atchm/13-sextillion-counting-the-long-winding-road-to-the-most-frequently-manufactured-human-artifact-in-history/', linkLabel: 'CHM (2018)' },
-        { year: 2020, annual: 5.4e21, basis: 'Derived',       source: 'Derived from 3D NAND & DRAM bit shipments + EUV logic', url: 'https://www.trendforce.com/', linkLabel: 'TrendForce' },
-        { year: 2023, annual: 6.6e21, basis: 'Derived',       source: 'Derived from >1,000 EB/yr NAND + DRAM bit shipments', url: 'https://www.trendforce.com/', linkLabel: 'TrendForce' },
-        { year: 2025, annual: 7.5e21, basis: 'Derived',       source: 'Derived from 232L+ 3D NAND, HBM/DRAM & 3nm foundries', url: 'https://www.semiconductors.org/data-resources/', linkLabel: 'SIA / WSTS' },
-        { year: 2026, annual: 8.0e21, basis: 'Projection',    source: 'Extrapolated from 2023–2025 memory & foundry growth trend', url: null, linkLabel: null }
+        { year: 1947, annual: 1,       basis: 'Benchmark',    uncertainty: 'Exact',           logErr: 0.00, bridgeBow: 0.40, source: 'Point-contact transistor invention — Bardeen & Brattain (Bell Labs)', url: 'https://doi.org/10.1103/PhysRev.74.230', linkLabel: 'DOI: 10.1103/PhysRev.74.230' },
+        { year: 1954, annual: 1.3e6,   basis: 'Benchmark',    uncertainty: '±0.3 OOM (~2×)',  logErr: 0.30, bridgeBow: 0.70, source: 'Commercial discrete transistor baseline — Gordon Moore (ISSCC 2003)', url: 'https://doi.org/10.1109/ISSCC.2003.1234194', linkLabel: 'Moore ISSCC 2003 DOI' },
+        { year: 2002, annual: 1.0e18,  basis: 'Benchmark',    uncertainty: '±0.3 OOM (~2×)',  logErr: 0.30, bridgeBow: 0.25, source: 'Annual global output (~10¹⁸/yr) — VLSI Research / Moore (ISSCC 2003)', url: 'https://doi.org/10.1109/ISSCC.2003.1234194', linkLabel: 'Moore ISSCC 2003 DOI' },
+        { year: 2014, annual: 1.32e21, basis: 'Benchmark',    uncertainty: '±0.3 OOM (~2×)',  logErr: 0.30, bridgeBow: 0.10, source: 'Cumulative estimate (~2.9 × 10²¹) — Jim Handy (Objective Analysis)', url: 'https://www.forbes.com/sites/jimhandy/2014/05/26/how-many-transistors-have-ever-shipped/#:~:text=2%2C913%2C276%2C327%2C576%2C980%2C000%2C000', linkLabel: 'Forbes, May 2014' },
+        { year: 2018, annual: 3.70e21, basis: 'Benchmark',    uncertainty: '±0.3 OOM (~2×)',  logErr: 0.30, bridgeBow: 0.00, source: 'Cumulative estimate (~13 × 10²¹) — David Laws (CHM / VLSI Research)', url: 'https://www.computerhistory.org/atchm/13-sextillion-counting-the-long-winding-road-to-the-most-frequently-manufactured-human-artifact-in-history/#:~:text=had%20shipped%2013%20sextillion%20transistors%2C%2099.9%20percent%20of%20them%20MOS%20devices', linkLabel: 'CHM, Apr 2018' },
+        { year: 2026, annual: 1.0e22,  basis: 'Extrapolated', uncertainty: '±1.0 OOM (~10×)', logErr: 1.00, bridgeBow: 0.00, source: 'Straight log-linear extrapolation (no public post-2018 transistor tally)', url: null, linkLabel: null }
       ];
 
       function safeLog10(val) {
@@ -1076,6 +1125,7 @@
 
         for (let year = 1947; year <= 2026; year++) {
           let annual = 1;
+          let logErr = 0;
           for (let i = 0; i < ANNUAL_ANCHORS.length - 1; i++) {
             const a = ANNUAL_ANCHORS[i];
             const b = ANNUAL_ANCHORS[i + 1];
@@ -1083,11 +1133,21 @@
               const t = (year - a.year) / (b.year - a.year);
               const logVal = safeLog10(a.annual) + t * (safeLog10(b.annual) - safeLog10(a.annual));
               annual = Math.pow(10, logVal);
+              // Uncertainty pinches at published anchors and bows outward across unmeasured gaps
+              logErr = a.logErr + t * (b.logErr - a.logErr) + (a.bridgeBow || 0) * Math.sin(Math.PI * t);
               break;
             }
           }
           cumulative += annual;
-          series.push({ year, annual, cumulative });
+          const mult = Math.pow(10, logErr);
+          series.push({
+            year,
+            annual,
+            cumulative,
+            logErr,
+            cumLow: Math.max(1, cumulative / mult),
+            cumHigh: Math.min(1e23, cumulative * mult)
+          });
         }
         return series;
       }
@@ -1170,7 +1230,9 @@
         const dramT = (o.ramGB || 0) * GB * 8 * 1.05;
         const nandT = o.storageGB ? o.storageGB * GB * (8 / (o.nandBpc || 3)) : 0;
         const overheadT = (o.t + dramT + nandT) * 0.04;
-        const ramStr = o.ramGB ? `${o.ramGB < 1 ? Math.round(o.ramGB * 1024) + 'MB' : o.ramGB + 'GB'}` : '';
+        const ramStr = o.ramGB
+          ? (o.ramGB >= 1e6 ? (o.ramGB / 1e6).toFixed(2) + 'PB' : (o.ramGB < 1 ? Math.round(o.ramGB * 1024) + 'MB' : o.ramGB + 'GB'))
+          : '';
         const nandStr = o.storageGB ? `${o.storageGB >= 1000 ? (o.storageGB / 1000) + 'TB' : o.storageGB + 'GB'} NAND` : '';
         return {
           id: o.id,
@@ -1183,7 +1245,7 @@
           dramTransistors: dramT,
           nandTransistors: nandT,
           fullTransistors: o.t + dramT + nandT + overheadT,
-          memSpec: nandStr ? `${ramStr} RAM · ${nandStr}` : (ramStr ? `${ramStr} RAM/VRAM` : 'Logic die')
+          memSpec: o.memSpecOverride || (nandStr ? `${ramStr} RAM · ${nandStr}` : (ramStr ? `${ramStr} RAM/VRAM` : 'Logic die'))
         };
       }
 
@@ -1210,7 +1272,15 @@
         makePc({ id: 'pc-2023-m3m', year: 2023, name: 'MacBook Pro 16" M3 Max', model: 'A2991', silicon: 'Apple M3 Max',  t: 92.0e9,  ramGB: 128, storageGB: 2000,  nandBpc: 3 }),
         makePc({ id: 'pc-2024-m4m', year: 2024, name: 'MacBook Pro 16" M4 Max', model: 'A3186', silicon: 'Apple M4 Max',  t: 100e9,   ramGB: 128, storageGB: 2000,  nandBpc: 3 }),
         makePc({ id: 'pc-2025-rtx', year: 2025, category: 'gpu', name: 'NVIDIA GeForce RTX 5090', model: 'GB202', silicon: 'GB202',        t: 92.2e9,  ramGB: 32 }),
-        makePc({ id: 'pc-2025-m3u', year: 2025, name: 'Mac Studio M3 Ultra', model: 'A3389',  silicon: 'Apple M3 Ultra',  t: 184e9,   ramGB: 256, storageGB: 2000,  nandBpc: 3 })
+        makePc({ id: 'pc-2025-m3u', year: 2025, name: 'Mac Studio M3 Ultra', model: 'A3389',  silicon: 'Apple M3 Ultra',  t: 184e9,   ramGB: 256, storageGB: 2000,  nandBpc: 3 }),
+        makePc({ id: 'sc-1964-cdc6600',   year: 1964, category: 'supercomputer', name: 'CDC 6600',            model: 'First SC',  silicon: 'Discrete Si (2N709)',        t: 400e3,                            ramGB: 0,           memSpecOverride: 'Magnetic core (non-transistor)' }),
+        makePc({ id: 'sc-1976-cray1',     year: 1976, category: 'supercomputer', name: 'Cray-1',              model: 'Vector #1', silicon: 'ECL SSI/MSI + Bipolar SRAM', t: 2.5e6,                            ramGB: 0,           memSpecOverride: '8MB bipolar SRAM (incl. in total)' }),
+        makePc({ id: 'sc-1997-ascired',   year: 1997, category: 'supercomputer', name: 'ASCI Red (Sandia)',   model: 'TOP500 #1', silicon: '9,632× Pentium II OverDrive', t: 9632 * 7.5e6,                    ramGB: 1212,        memSpecOverride: '1.21TB DRAM' }),
+        makePc({ id: 'sc-2008-roadrunner',year: 2008, category: 'supercomputer', name: 'IBM Roadrunner',      model: 'TOP500 #1', silicon: '12,960× Cell + 6,480× Opteron', t: 12960 * 234e6 + 6480 * 154e6,  ramGB: 103600,      memSpecOverride: '103.6TB DDR2' }),
+        makePc({ id: 'sc-2012-titan',     year: 2012, category: 'supercomputer', name: 'Titan (ORNL)',        model: 'TOP500 #1', silicon: '18,688× K20X + Opteron 6274', t: 18688 * (7.1e9 + 1.2e9),       ramGB: 710000,      memSpecOverride: '710TB DDR3 + GDDR5' }),
+        makePc({ id: 'sc-2018-summit',    year: 2018, category: 'supercomputer', name: 'Summit (ORNL)',       model: 'TOP500 #1', silicon: '27,648× V100 + 9,216× POWER9', t: 27648 * 21.1e9 + 9216 * 8.0e9, ramGB: 2800000,     memSpecOverride: '2.80PB DDR4 + HBM2' }),
+        makePc({ id: 'sc-2022-frontier',  year: 2022, category: 'supercomputer', name: 'Frontier (ORNL)',     model: 'TOP500 #1', silicon: '37,632× MI250X + 9,408× EPYC', t: 37632 * 58e9 + 9408 * 39.5e9,  ramGB: 9200000,     memSpecOverride: '9.20PB DDR4 + HBM2e' }),
+        makePc({ id: 'sc-2024-elcapitan', year: 2024, category: 'supercomputer', name: 'El Capitan (LLNL)',   model: 'TOP500 #1', silicon: '44,544× MI300A',              t: 44544 * 146e9,                  ramGB: 44544 * 128, memSpecOverride: '5.70PB HBM3' })
       ];
 
       const ALL_DEVICES = [...IPHONES, ...PCS_GPUS];
@@ -1229,7 +1299,8 @@
           annual: true,
           iphone: true,
           pc: true,
-          gpu: true
+          gpu: true,
+          supercomputer: true
         },
         filterCategory: 'all',
         searchQuery: '',
@@ -1377,37 +1448,105 @@
         yAxisCap.textContent = 'Transistors (log₁₀)';
         gridLayer.appendChild(yAxisCap);
 
+        // Subtle post-2018 extrapolated band (no public post-2018 tally)
+        const x2018 = xScale(2018);
+        const x2026 = xScale(2026);
+        gridLayer.appendChild(svgEl('rect', {
+          x: x2018, y: CHART.padT, width: x2026 - x2018, height: plotH,
+          fill: '#fef3c7', opacity: 0.35, 'pointer-events': 'none'
+        }));
+        gridLayer.appendChild(svgEl('line', {
+          x1: x2018, x2: x2018, y1: CHART.padT, y2: CHART.padT + plotH,
+          stroke: '#d97706', 'stroke-width': 1, 'stroke-dasharray': '3,3', opacity: 0.55
+        }));
+
+        // Compact in-chart confidence-interval key (top-left of plot area)
+        const basisColors = { Benchmark: '#0f766e', Estimated: '#64748b', Extrapolated: '#d97706' };
+        const keyGroup = svgEl('g', { transform: `translate(${CHART.padL + 12}, ${CHART.padT + 14})` });
+        [
+          { label: '±0.3 OOM (~2×)',     color: basisColors.Benchmark,    dash: null },
+          { label: '±0.5–1 OOM (3–10×)', color: basisColors.Estimated,    dash: null },
+          { label: '±1 OOM (~10×)',      color: basisColors.Extrapolated, dash: '4,2.5' }
+        ].forEach((item, idx) => {
+          const ox = idx * 134;
+          const lineAttrs = {
+            x1: ox, x2: ox + 16, y1: 0, y2: 0,
+            stroke: item.color, 'stroke-width': 2.4
+          };
+          if (item.dash) lineAttrs['stroke-dasharray'] = item.dash;
+          keyGroup.appendChild(svgEl('line', lineAttrs));
+          const lbl = svgEl('text', {
+            x: ox + 21, y: 3.5,
+            'font-family': 'ui-monospace, Menlo, Consolas, monospace',
+            'font-size': '9.5', 'font-weight': '600', fill: item.color
+          });
+          lbl.textContent = item.label;
+          keyGroup.appendChild(lbl);
+        });
+        gridLayer.appendChild(keyGroup);
+
         mainSvg.appendChild(gridLayer);
 
-        // Global Curves
+        // Global Curves — straight log-linear segments color-coded by confidence interval
         const curvesLayer = svgEl('g', { 'pointer-events': 'none' });
-        const cumPts = GLOBAL_SERIES.map(d => `${xScale(d.year).toFixed(1)},${yScale(d.cumulative).toFixed(1)}`).join(' ');
-        const annPts = GLOBAL_SERIES.map(d => `${xScale(d.year).toFixed(1)},${yScale(d.annual).toFixed(1)}`).join(' ');
+        const segDefs = [
+          { start: 1947, end: 2002, basis: 'Estimated' },
+          { start: 2002, end: 2018, basis: 'Benchmark' },
+          { start: 2018, end: 2026, basis: 'Extrapolated' }
+        ];
+        const cumBandTop = GLOBAL_SERIES.map(d => `${xScale(d.year).toFixed(1)},${yScale(d.cumHigh).toFixed(1)}`);
+        const cumBandBot = [...GLOBAL_SERIES].reverse().map(d => `${xScale(d.year).toFixed(1)},${yScale(d.cumLow).toFixed(1)}`);
 
         annCurveEl = svgEl('g');
-        annCurveEl.appendChild(svgEl('polyline', {
-          points: annPts, fill: 'none', stroke: '#0d9488',
-          'stroke-width': 1.8, 'stroke-dasharray': '5,3.5', opacity: 0.92
-        }));
+        segDefs.forEach(seg => {
+          const pts = GLOBAL_SERIES.filter(d => d.year >= seg.start && d.year <= seg.end)
+            .map(d => `${xScale(d.year).toFixed(1)},${yScale(d.annual).toFixed(1)}`).join(' ');
+          annCurveEl.appendChild(svgEl('polyline', {
+            points: pts, fill: 'none', stroke: basisColors[seg.basis],
+            'stroke-width': 1.8, 'stroke-dasharray': seg.basis === 'Extrapolated' ? '3,2.5' : '5,3.5',
+            opacity: 0.88
+          }));
+        });
         const annLbl = svgEl('text', {
           x: xScale(1989) + 8, y: yScale(GLOBAL_BY_YEAR.get(1989).annual) + 15,
           'font-family': '-apple-system, BlinkMacSystemFont, sans-serif',
-          'font-size': '10.5', 'font-weight': '600', fill: '#0f766e'
+          'font-size': '10.5', 'font-weight': '600', fill: '#475569'
         });
         annLbl.textContent = 'Annual Global';
         annCurveEl.appendChild(annLbl);
 
         cumCurveEl = svgEl('g');
-        cumCurveEl.appendChild(svgEl('polyline', {
-          points: cumPts, fill: 'none', stroke: '#18181b', 'stroke-width': 2.3
+        // Shaded uncertainty ribbon around cumulative curve
+        cumCurveEl.appendChild(svgEl('polygon', {
+          points: cumBandTop.concat(cumBandBot).join(' '),
+          fill: '#475569', opacity: 0.11
         }));
+        segDefs.forEach(seg => {
+          const pts = GLOBAL_SERIES.filter(d => d.year >= seg.start && d.year <= seg.end)
+            .map(d => `${xScale(d.year).toFixed(1)},${yScale(d.cumulative).toFixed(1)}`).join(' ');
+          const attrs = {
+            points: pts, fill: 'none', stroke: basisColors[seg.basis], 'stroke-width': 2.4
+          };
+          if (seg.basis === 'Extrapolated') attrs['stroke-dasharray'] = '4,3';
+          cumCurveEl.appendChild(svgEl('polyline', attrs));
+        });
+        // Published benchmark pins on cumulative curve (1947, 2014, 2018)
+        ANNUAL_ANCHORS.filter(a => a.basis === 'Benchmark').forEach(a => {
+          const rec = GLOBAL_BY_YEAR.get(a.year);
+          if (!rec) return;
+          cumCurveEl.appendChild(svgEl('circle', {
+            cx: xScale(a.year).toFixed(1),
+            cy: yScale(rec.cumulative).toFixed(1),
+            r: 3.8, fill: '#ffffff', stroke: basisColors.Benchmark, 'stroke-width': 2
+          }));
+        });
         const cumLbl = svgEl('text', {
-          x: xScale(1976) - 8, y: yScale(GLOBAL_BY_YEAR.get(1976).cumulative) - 10,
+          x: xScale(1976) - 8, y: yScale(GLOBAL_BY_YEAR.get(1976).cumulative) - 12,
           'text-anchor': 'end',
           'font-family': '-apple-system, BlinkMacSystemFont, sans-serif',
           'font-size': '10.5', 'font-weight': '600', fill: '#18181b'
         });
-        cumLbl.textContent = 'Cumulative Global';
+        cumLbl.textContent = 'Cumulative Global (± band)';
         cumCurveEl.appendChild(cumLbl);
 
         curvesLayer.appendChild(annCurveEl);
@@ -1450,6 +1589,11 @@
             pos.appendChild(svgEl('polygon', {
               class: 'marker-glyph', points: '0,-5.2 5.0,4.0 -5.0,4.0',
               fill: '#d97706', stroke: '#ffffff', 'stroke-width': 1.4
+            }));
+          } else if (d.category === 'supercomputer') {
+            pos.appendChild(svgEl('polygon', {
+              class: 'marker-glyph', points: '0,-5.8 5.0,-2.9 5.0,2.9 0,5.8 -5.0,2.9 -5.0,-2.9',
+              fill: '#7c3aed', stroke: '#ffffff', 'stroke-width': 1.4
             }));
           } else {
             pos.appendChild(svgEl('rect', {
@@ -1569,6 +1713,10 @@
             glyph.setAttribute('r', isFocused ? '6.5' : '4.5');
           } else if (d.category === 'gpu') {
             glyph.setAttribute('points', isFocused ? '0,-7.2 6.8,5.6 -6.8,5.6' : '0,-5.2 5.0,4.0 -5.0,4.0');
+          } else if (d.category === 'supercomputer') {
+            glyph.setAttribute('points', isFocused
+              ? '0,-7.8 6.8,-3.9 6.8,3.9 0,7.8 -6.8,3.9 -6.8,-3.9'
+              : '0,-5.8 5.0,-2.9 5.0,2.9 0,5.8 -5.0,2.9 -5.0,-2.9');
           } else {
             glyph.setAttribute('x', isFocused ? '-5.4' : '-4');
             glyph.setAttribute('y', isFocused ? '-5.4' : '-4');
@@ -1597,7 +1745,7 @@
         const xCross = xScale(yCross);
         const yVal = yScale(count);
         const yBottom = CHART.padT + plotH;
-        const accent = { iphone: '#2563eb', pc: '#dc2626', gpu: '#d97706' }[d.category] || '#dc2626';
+        const accent = { iphone: '#2563eb', pc: '#dc2626', gpu: '#d97706', supercomputer: '#7c3aed' }[d.category] || '#dc2626';
 
         // Horizontal dashed crossover line left to Cumulative curve
         crossoverLayer.appendChild(svgEl('line', {
@@ -1673,7 +1821,7 @@
           `;
         }
 
-        const ttClass = d.category === 'pc' ? ' pc-tooltip' : (d.category === 'gpu' ? ' gpu-tooltip' : '');
+        const ttClass = d.category === 'pc' ? ' pc-tooltip' : (d.category === 'gpu' ? ' gpu-tooltip' : (d.category === 'supercomputer' ? ' sc-tooltip' : ''));
         tooltipEl.className = 'tooltip' + ttClass;
         tooltipEl.innerHTML = `
           <div class="tt-head">
@@ -1741,7 +1889,7 @@
 
         const count = getActiveTransistors(activeDevice);
         const yCross = solveCrossoverYear(count);
-        const activeCls = activeDevice.category === 'iphone' ? ' iphone-active' : (activeDevice.category === 'gpu' ? ' gpu-active' : ' pc-active');
+        const activeCls = activeDevice.category === 'iphone' ? ' iphone-active' : (activeDevice.category === 'gpu' ? ' gpu-active' : (activeDevice.category === 'supercomputer' ? ' sc-active' : ' pc-active'));
         bar.className = 'inspector-bar' + (focusId ? activeCls : '');
 
         let breakdown = '';
@@ -1859,6 +2007,7 @@
               <td class="num mono-cell">${fmtSciHTML(a.annual)}</td>
               <td class="num mono-cell">${rec ? fmtSciHTML(rec.cumulative) : '—'}</td>
               <td><span class="basis-tag ${basisClass}">${a.basis}</span></td>
+              <td class="num mono-cell">${a.uncertainty}</td>
               <td class="src-cell">${a.source}${linkHtml}</td>
             </tr>
           `;
